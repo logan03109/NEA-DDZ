@@ -1,4 +1,4 @@
-"""Round state and turn rules for a three-player Dou Dizhu game."""
+# Defines what happens each round
 
 from __future__ import annotations
 
@@ -12,20 +12,12 @@ from .player import Player, PlayerRole
 
 
 class GameState(Enum):
-    """The stages a game can be in."""
-
     SETUP = "setup"
     PLAYING = "playing"
     FINISHED = "finished"
 
 
 class Game:
-    """Coordinates dealing, landlord selection, turns, passes, and a winner.
-
-    Create it with exactly three ``Player`` objects.  A controller or UI should
-    call ``start_round``, choose a landlord with ``set_landlord``, then submit
-    plays through ``play_turn`` or passes through ``pass_turn``.
-    """
 
     def __init__(self, players: Iterable[Player]) -> None:
         self.players = list(players)
@@ -84,7 +76,6 @@ class Game:
         self.state = GameState.PLAYING
 
     def play_turn(self, player_index: int, selected_cards: Iterable[Card]) -> Play:
-        """Play cards for the current player and advance to the next turn."""
         self._require_current_player(player_index)
         selected = tuple(selected_cards)
         play = Play.from_cards(selected)
@@ -105,7 +96,6 @@ class Game:
         return play
 
     def pass_turn(self, player_index: int) -> None:
-        """Pass the current turn; two passes return control to the last player."""
         self._require_current_player(player_index)
         if self.previous_play is None:
             raise ValueError("The opening player must make a play, not pass.")
@@ -121,12 +111,10 @@ class Game:
             self._advance_turn()
 
     def _require_current_player(self, player_index: int) -> None:
-        """Reject moves when setup has not finished or it is another player's turn."""
         if self.state is not GameState.PLAYING:
             raise ValueError("The game is not currently accepting turns.")
         if player_index != self.current_player_index:
             raise ValueError("It is not this player's turn.")
 
     def _advance_turn(self) -> None:
-        """Move turn control clockwise through the three players."""
         self.current_player_index = (self.current_player_index + 1) % len(self.players)
