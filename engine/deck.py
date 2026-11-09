@@ -1,36 +1,25 @@
-"""Deck creation, shuffling, and dealing for a Dou Dizhu round."""
+#this file manages the temporary mutable deck during round setup
 
-from __future__ import annotations
 
 import random
 
+from __future__ import annotations
 from .cards import Card, create_standard_deck
 
 
 class Deck:
-    """A mutable 54-card deck used only while setting up a round.
-
-    Typical use::
-
-        deck = Deck()
-        deck.shuffle()
-        hands, centre_cards = deck.deal()
-
-    ``Game.start_round`` will normally perform these steps, so screens and
-    players should not need to deal cards themselves.
-    """
-
     def __init__(self) -> None:
         self.cards: list[Card] = []
         self.reset()
 
+    #method to reset the cards in a deck, calls create standard deck
     def reset(self) -> None:
-        """Replace any remaining cards with a new, ordered full deck."""
         self.cards = create_standard_deck()
 
+    #shuffles the order of the deck
     def shuffle(self) -> None:
-        """Randomly reorder the undealt cards in place."""
         random.shuffle(self.cards)
+
 
     def draw(self, amount: int = 1) -> list[Card]:
         """Remove and return cards from the top of the deck.

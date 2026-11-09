@@ -1,4 +1,4 @@
-"""Human and computer-controlled participants in a Dou Dizhu game."""
+#Defines a player
 
 from __future__ import annotations
 
@@ -10,19 +10,12 @@ from .hand import Hand, Play
 
 
 class PlayerRole(Enum):
-    """The temporary team roles assigned after dealing each round."""
 
     LANDLORD = "landlord"
     TENANT = "tenant"
 
 
 class Player:
-    """A participant's current hand and persistent basic statistics.
-
-    ``Game`` assigns a role and controls turns.  Interface code gives selected
-    cards to :meth:`play_cards`; it must not remove cards directly from the
-    hand.
-    """
 
     def __init__(self, name: str) -> None:
         if not name.strip():
@@ -35,12 +28,21 @@ class Player:
         self.games_played = 0
 
     def receive_cards(self, cards: Iterable[Card]) -> None:
-        """Add dealt cards or the landlord's three centre cards to the hand."""
         self.hand.add_cards(cards)
 
     def play_cards(self, selected_cards: Iterable[Card]) -> Play:
-        """Make a validated play from cards currently in this player's hand."""
         return self.hand.make_play(selected_cards)
+
+
+
+
+
+
+
+
+
+
+
 
 
 class BotPlayer(Player):

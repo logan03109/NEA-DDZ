@@ -1,4 +1,4 @@
-"""Player hands and the basic legal plays recognised by the game."""
+#The rules layer
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from .cards import Card, Rank
 
 
 class CombinationType(Enum):
-    """The core Dou Dizhu combinations implemented in this first ruleset."""
 
     SINGLE = "single"
     PAIR = "pair"
@@ -26,12 +25,8 @@ class CombinationType(Enum):
 
 @dataclass(frozen=True, slots=True)
 class Play:
-    """A validated collection of cards played during one turn.
-
-    Use :meth:`from_cards` rather than constructing this class directly.  It
-    identifies the combination and raises ``ValueError`` if the cards are not
-    a legal play.  ``Game`` then calls :meth:`beats` before accepting it.
-    """
+    #represents the cards placed on the centre of pile each turn
+    #Raises value error if invalid
 
     cards: tuple[Card, ...]
     combination: CombinationType
@@ -39,13 +34,6 @@ class Play:
 
     @classmethod
     def from_cards(cls, cards: Iterable[Card]) -> Play:
-        """Validate cards and create the corresponding play.
-
-        This supports singles, pairs, triples, triple attachments, straights,
-        consecutive pairs, bombs, and the two-joker rocket.  Airplanes and
-        four-with-two combinations can be added here later without changing
-        the player or game classes.
-        """
         selected = tuple(sorted(cards, key=lambda card: card.strength))
         if not selected:
             raise ValueError("At least one card must be selected.")

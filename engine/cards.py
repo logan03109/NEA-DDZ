@@ -1,11 +1,8 @@
-"""Card values used by the Dou Dizhu game engine.
-
-This module deliberately knows nothing about turns, players, or whether a
-group of cards is a valid hand.  It only creates and compares individual
-cards.  ``Deck`` will use :func:`create_standard_deck` to obtain the cards it
-needs, while ``Hand`` will use the rank values when it validates combinations.
-"""
-
+# This file defines what a card is.
+# Suit is an Enum that a card takes that has 4 suits, and
+# similarly rank is also an Enum, an IntEnum, so
+# every card has a number
+#The Rank IntEnum is important as it represents the strength of the hand
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,12 +10,6 @@ from enum import Enum, IntEnum
 
 
 class Suit(Enum):
-    """The four suits used by the 52 non-joker cards.
-
-    Suits distinguish otherwise identical cards in a deck, but they have no
-    strength in Dou Dizhu.  They should therefore never be used to decide
-    which play beats another play.
-    """
 
     CLUBS = "clubs"
     DIAMONDS = "diamonds"
@@ -27,13 +18,6 @@ class Suit(Enum):
 
 
 class Rank(IntEnum):
-    """Card ranks in increasing Dou Dizhu strength.
-
-    Dou Dizhu treats 2 as stronger than ace, and the two jokers as the two
-    highest ranks.  Using ``IntEnum`` means normal numeric comparisons work:
-    ``Rank.TWO > Rank.ACE`` is true.
-    """
-
     THREE = 3
     FOUR = 4
     FIVE = 5
@@ -69,53 +53,42 @@ _RANK_LABELS: dict[Rank, str] = {
     Rank.BIG_JOKER: "Big Joker",
 }
 
-
-@dataclass(frozen=True, slots=True)
+#Card represents one individual card.
+#Card "has a" Rank and a suit, they are a composition
+@dataclass(frozen=True, slots=True) #creates setupcode for rank and suit, frozen makes a card object unchangable after creation, slots ensures each class only contains the fields the class defines
 class Card:
-    """One immutable playing card.
-
-    Create ordinary cards with both a rank and suit, for example
-    ``Card(Rank.ACE, Suit.SPADES)``.  Joker cards have no suit, for example
-    ``Card(Rank.BIG_JOKER)``.  Cards are immutable so a card cannot accidentally
-    change identity while it is in a player's hand.
-    """
-
     rank: Rank
     suit: Suit | None = None
 
+    #function validates the card after creation
+    #if joker cards have a suit, or non joker cards do not have a suit, stops the program and raises the error
     def __post_init__(self) -> None:
-        """Reject invalid card combinations when a card is constructed."""
         is_joker = self.rank in {Rank.SMALL_JOKER, Rank.BIG_JOKER}
         if is_joker and self.suit is not None:
             raise ValueError("Jokers must not have a suit.")
         if not is_joker and self.suit is None:
             raise ValueError("Non-joker cards must have a suit.")
 
+    #creates a more readable version of the card
     @property
     def label(self) -> str:
-        """Return a readable card name for labels, logs, and debugging.
-
-        Example: an ace of spades returns ``'A of spades'`` and a joker returns
-        ``'Big Joker'``.  The GUI may later use this value as its accessible
-        text while showing a card image.
-        """
         rank_label = _RANK_LABELS[self.rank]
-        return rank_label if self.suit is None else f"{rank_label} of {self.suit.value}"
+        if self.suit is None:
+            return rank_label#happens if joker
+        else:
+            return f"{rank_label} of {self.suit.value}"#happens if not joker
 
+    #returns the "strength" of the card, just a getter method for the rank of the card
     @property
     def strength(self) -> int:
-        """Return the rank strength used when sorting or comparing plays.
-
-        Compare a card's ``strength`` rather than its suit.  Full hand rules
-        belong in ``Play``/``Hand``; this is only the strength of one card.
-        """
         return int(self.rank)
 
-    def __str__(self) -> str:
-        """Use the readable label when a card is printed."""
+    #defines how a card is shown as text. Called automatically when using print(card) or str(card)
+    def __str__(self) -> str:\
         return self.label
 
-
+#builds the 54 cards using the methods above, returns card objects, deck reset method calls this function before shuffling, and can be
+#called by tests to create unshuffled cards. Deck Shuffle randomises this returned list
 def create_standard_deck() -> list[Card]:
     """Create a new ordered 54-card Dou Dizhu deck.
 

@@ -1,19 +1,8 @@
-"""Small command-line entry point for exercising the game engine.
-
-Run from the project root with ``python -m engine.main``.  A graphical menu
-can later import ``Game`` from here or create it directly without changing the
-core rules modules.
-"""
-
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-
-# PyCharm can run this file directly, whereas ``python -m engine.main`` runs it
-# as part of the ``engine`` package.  Add the project root only for direct
-# execution so the imports below work in both cases.
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from engine.cards import Card
@@ -26,12 +15,6 @@ else:
 
 
 def create_demo_game() -> Game:
-    """Create and deal a round with one human player and two simple bots.
-
-    This is a temporary development helper, not the final login or lobby flow.
-    It gives the first player the landlord role so the engine is immediately
-    ready for a test turn.
-    """
     game = Game((Player("Player 1"), BotPlayer("Bot 1"), BotPlayer("Bot 2")))
     game.start_round()
     game.set_landlord(0)
@@ -39,7 +22,6 @@ def create_demo_game() -> Game:
 
 
 def main() -> None:
-    """Start a basic console game against two bots."""
     game = create_demo_game()
     print(f"Round started. {game.current_player.name} is the landlord.")
     print("Enter card indexes separated by commas, 'pass', 'hand', or 'quit'.")
@@ -86,22 +68,14 @@ def main() -> None:
 
 
 def _format_cards(cards: tuple[Card, ...] | list[Card]) -> str:
-    """Return card labels in a compact form for console messages."""
     return ", ".join(str(card) for card in cards)
 
 
 def _format_indexed_hand(cards: list[Card]) -> str:
-    """Number a hand so a console player can select cards by index."""
     return " | ".join(f"{index}: {card}" for index, card in enumerate(cards))
 
 
 def _cards_from_indexes(command: str, hand_cards: list[Card]) -> list[Card]:
-    """Convert comma-separated hand indexes into the chosen card objects.
-
-    For example, ``'0, 3, 4'`` selects the first, fourth, and fifth displayed
-    cards.  Duplicate and out-of-range indexes are rejected before the game
-    engine sees them.
-    """
     try:
         indexes = [int(value.strip()) for value in command.split(",")]
     except ValueError as error:
