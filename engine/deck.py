@@ -1,9 +1,8 @@
 #this file manages the temporary mutable deck during round setup
 
-
+from __future__ import annotations
 import random
 
-from __future__ import annotations
 from .cards import Card, create_standard_deck
 
 
@@ -20,14 +19,8 @@ class Deck:
     def shuffle(self) -> None:
         random.shuffle(self.cards)
 
-
+    #method for taking how many
     def draw(self, amount: int = 1) -> list[Card]:
-        """Remove and return cards from the top of the deck.
-
-        This is useful for testing, while ``deal`` is the normal setup method.
-        A request for more cards than remain is rejected to avoid silently
-        producing an incomplete game.
-        """
         if amount < 1:
             raise ValueError("The number of cards drawn must be at least one.")
         if amount > len(self.cards):
@@ -37,14 +30,8 @@ class Deck:
         return drawn
 
     def deal(self) -> tuple[list[list[Card]], list[Card]]:
-        """Deal three 17-card hands and leave three centre cards.
-
-        The returned hands are plain lists so ``Game`` can give each one to a
-        ``Hand`` object.  Call this only after ``shuffle`` in a real game.
-        """
         if len(self.cards) != 54:
             raise ValueError("A round can only be dealt from a complete deck.")
-
         hands = [self.draw(17) for _ in range(3)]
         centre_cards = self.draw(3)
         return hands, centre_cards

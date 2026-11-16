@@ -87,33 +87,18 @@ class Play:
 
 
 class Hand:
-    """The cards currently owned by one player.
-
-    ``Player`` owns a ``Hand`` and asks it to validate and remove a selected
-    play.  The UI should pass selected ``Card`` objects to ``make_play`` rather
-    than editing ``cards`` itself.
-    """
-
     def __init__(self, cards: Iterable[Card] = ()) -> None:
         self.cards = list(cards)
         self.sort()
 
     def sort(self) -> None:
-        """Sort cards from weakest to strongest for consistent display."""
         self.cards.sort(key=lambda card: (card.strength, card.suit.value if card.suit else ""))
 
     def add_cards(self, cards: Iterable[Card]) -> None:
-        """Add cards, then sort them for the player display."""
         self.cards.extend(cards)
         self.sort()
 
     def make_play(self, selected_cards: Iterable[Card]) -> Play:
-        """Validate selected cards and remove them from this hand.
-
-        The cards are removed only after validation succeeds.  ``Game`` checks
-        whether the returned play beats the centre play before calling this
-        method, so an invalid turn never changes a player's hand.
-        """
         selected = tuple(selected_cards)
         if not _contains_all(self.cards, selected):
             raise ValueError("A player can only play cards currently in their hand.")
@@ -124,22 +109,18 @@ class Hand:
 
     @property
     def is_empty(self) -> bool:
-        """Return true when this player has played their final card."""
         return not self.cards
 
 
 def _rank_with_count(counts: Counter[Rank], amount: int) -> Rank:
-    """Return the only rank occurring ``amount`` times in a legal play."""
     return next(rank for rank, count in counts.items() if count == amount)
 
 
 def _is_consecutive(ranks: list[Rank]) -> bool:
-    """Return whether ranks form a sequence that does not include 2 or jokers."""
     return ranks[-1] < Rank.TWO and all(right == left + 1 for left, right in zip(ranks, ranks[1:]))
 
 
 def _contains_all(hand_cards: list[Card], selected_cards: tuple[Card, ...]) -> bool:
-    """Check selection membership while preserving duplicate-card correctness."""
     available = Counter(hand_cards)
     requested = Counter(selected_cards)
     return all(available[card] >= amount for card, amount in requested.items())

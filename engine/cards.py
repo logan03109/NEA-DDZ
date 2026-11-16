@@ -90,12 +90,6 @@ class Card:
 #builds the 54 cards using the methods above, returns card objects, deck reset method calls this function before shuffling, and can be
 #called by tests to create unshuffled cards. Deck Shuffle randomises this returned list
 def create_standard_deck() -> list[Card]:
-    """Create a new ordered 54-card Dou Dizhu deck.
-
-    Each call returns fresh ``Card`` objects: ``Deck.reset()`` can safely call
-    this function before shuffling, and tests can call it to get predictable
-    unshuffled cards.  ``Deck.shuffle()`` will randomise the returned list.
-    """
     ordinary_ranks = tuple(rank for rank in Rank if rank < Rank.SMALL_JOKER)
     cards = [Card(rank, suit) for rank in ordinary_ranks for suit in Suit]
     cards.extend((Card(Rank.SMALL_JOKER), Card(Rank.BIG_JOKER)))

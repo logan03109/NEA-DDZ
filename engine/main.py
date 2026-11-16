@@ -21,7 +21,7 @@ def create_demo_game() -> Game:
     return game
 
 
-def main() -> None:
+def main():
     game = create_demo_game()
     print(f"Round started. {game.current_player.name} is the landlord.")
     print("Enter card indexes separated by commas, 'pass', 'hand', or 'quit'.")

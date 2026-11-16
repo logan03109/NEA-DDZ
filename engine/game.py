@@ -38,11 +38,9 @@ class Game:
 
     @property
     def current_player(self) -> Player:
-        """Return the only player allowed to act right now."""
         return self.players[self.current_player_index]
 
     def start_round(self) -> None:
-        """Shuffle and deal a fresh round, ready for landlord selection."""
         self.deck.reset()
         self.deck.shuffle()
         hands, self.centre_cards = self.deck.deal()
@@ -58,11 +56,6 @@ class Game:
         self.state = GameState.SETUP
 
     def set_landlord(self, player_index: int) -> None:
-        """Assign the landlord, give them the centre cards, and begin play.
-
-        Bidding can be implemented in the UI later; once it decides a winner,
-        it calls this method with that player's index.
-        """
         if self.state is not GameState.SETUP or not self.centre_cards:
             raise ValueError("Deal a round before choosing the landlord.")
         if player_index not in range(len(self.players)):
