@@ -66,11 +66,6 @@ class Play:
         raise ValueError("The selected cards do not form a supported legal play.")
 
     def beats(self, previous_play: Play) -> bool:
-        """Return whether this play can legally beat ``previous_play``.
-
-        A rocket beats everything.  A bomb beats any non-bomb play; otherwise
-        plays must be the same type and card count, with a stronger main rank.
-        """
         if self.combination is CombinationType.ROCKET:
             return previous_play.combination is not CombinationType.ROCKET
         if previous_play.combination is CombinationType.ROCKET:

@@ -84,7 +84,7 @@ class Card:
         return int(self.rank)
 
     #defines how a card is shown as text. Called automatically when using print(card) or str(card)
-    def __str__(self) -> str:\
+    def __str__(self) -> str:
         return self.label
 
 #builds the 54 cards using the methods above, returns card objects, deck reset method calls this function before shuffling, and can be

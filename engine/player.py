@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Iterable
-
+from itertools import combinations
 from .cards import Card
 from .hand import Hand, Play
 
@@ -33,30 +33,14 @@ class Player:
     def play_cards(self, selected_cards: Iterable[Card]) -> Play:
         return self.hand.make_play(selected_cards)
 
-
-
-
-
-
-
-
-
-
-
-
-
 class BotPlayer(Player):
-    """A simple bot that chooses the first legal low-value play it can make.
-
-    This deliberately basic strategy is useful for filling an empty lobby.  A
-    stronger strategy can later override :meth:`choose_play` without changing
-    ``Game``.
-    """
-
     def choose_play(self, previous_play: Play | None) -> tuple[Card, ...] | None:
-        """Return a legal card selection, or ``None`` when the bot should pass."""
-        for card in self.hand.cards:
-            candidate = Play.from_cards((card,))
-            if previous_play is None or candidate.beats(previous_play):
-                return (card,)
+        for size in range(len(self.hand.cards), 0, -1):
+            for selected in combinations(self.hand.cards, size):
+                try:
+                    candidate = Play.from_cards(selected)
+                except ValueError:
+                    continue
+                if previous_play is None or candidate.beats(previous_play):
+                    return selected
         return None
